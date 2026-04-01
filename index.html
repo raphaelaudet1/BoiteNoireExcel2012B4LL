@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur de Réseau Électrique</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --wire-off: #444;
+            --wire-on: #00ff00;
+            --box-color: #222;
+            --text-color: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 900px;
+            height: 500px;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Styles des fils */
+        .wire {
+            fill: none;
+            stroke: var(--wire-off);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.3s ease;
+        }
+
+        .current-flow {
+            fill: none;
+            stroke: var(--wire-on);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 10, 10;
+            display: none;
+            animation: dash 1s linear infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: -20; }
+        }
+
+        .active .wire { stroke: #225522; }
+        .active .current-flow { display: block; }
+
+        /* Boîte Noire */
+        .black-box {
+            fill: var(--box-color);
+            stroke: #ffffff;
+            stroke-width: 3;
+        }
+
+        .logic-text {
+            fill: white;
+            font-size: 18px;
+            font-weight: bold;
+            pointer-events: none;
+            text-anchor: middle;
+            text-transform: lowercase;
+        }
+
+        /* Interaction entrées */
+        .input-node {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .input-label {
+            font-size: 32px;
+            font-style: italic;
+            fill: white;
+            transition: fill 0.3s;
+        }
+
+        .input-node:hover .input-label { fill: var(--wire-on); }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            rx: 50%;
+            fill: #555;
+            transition: fill 0.3s, filter 0.3s;
+        }
+
+        .active .status-dot {
+            fill: var(--wire-on);
+            filter: drop-shadow(0 0 5px var(--wire-on));
+        }
+
+        /* Ampoule */
+        .bulb-off { fill: #333; stroke: #666; transition: fill 0.4s; }
+        .bulb-on { fill: #ffdf00; filter: drop-shadow(0 0 20px #ffaa00); }
+        .bulb-rays { stroke: #ffdf00; stroke-width: 3; display: none; }
+        .active-bulb .bulb-rays { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <svg viewBox="0 0 900 500">
+            <g id="group-x">
+                <path class="wire" d="M 150 100 L 425 100 L 425 200" />
+                <path class="current-flow" d="M 150 100 L 425 100 L 425 200" />
+                <g class="input-node" onclick="toggleInput('x')">
+                    <text x="100" y="112" class="input-label">x</text>
+                    <circle cx="150" cy="100" r="10" fill="transparent" />
+                    <circle cx="150" cy="100" r="4" class="status-dot" />
+                </g>
+            </g>
+
+            <g id="group-y">
+                <path class="wire" d="M 150 250 L 350 250" />
+                <path class="current-flow" d="M 150 250 L 350 250" />
+                <g class="input-node" onclick="toggleInput('y')">
+                    <text x="100" y="262" class="input-label">y</text>
+                    <circle cx="150" cy="250" r="4" class="status-dot" />
+                </g>
+            </g>
+
+            <g id="group-z">
+                <path class="wire" d="M 150 400 L 425 400 L 425 300" />
+                <path class="current-flow" d="M 150 400 L 425 400 L 425 300" />
+                <g class="input-node" onclick="toggleInput('z')">
+                    <text x="100" y="412" class="input-label">z</text>
+                    <circle cx="150" cy="400" r="4" class="status-dot" />
+                </g>
+            </g>
+
+            <rect x="350" y="200" width="150" height="100" class="black-box" rx="2" />
+            <text x="425" y="257" class="logic-text">Boîte noire</text>
+
+            <g id="group-out">
+                <path class="wire" d="M 500 250 L 680 250" />
+                <path class="current-flow" d="M 500 250 L 680 250" />
+            </g>
+
+            <g id="bulb-group" transform="translate(680, 210)">
+                <g class="bulb-rays">
+                    <line x1="25" y1="-10" x2="25" y2="-25" />
+                    <line x1="50" y1="5" x2="65" y2="-5" />
+                    <line x1="50" y1="45" x2="65" y2="55" />
+                    <line x1="0" y1="5" x2="-15" y2="-5" />
+                    <line x1="0" y1="45" x2="-15" y2="55" />
+                </g>
+                <path id="bulb-main" class="bulb-off" d="M25,65 C10,65 0,50 0,32 C0,15 11,0 25,0 C39,0 50,15 50,32 C50,50 40,65 25,65 Z" />
+                <rect x="18" y="60" width="14" height="12" fill="#777" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        const state = { x: false, y: false, z: false };
+
+        function toggleInput(key) {
+            state[key] = !state[key];
+            update();
+        }
+
+        function update() {
+            // Mise à jour visuelle des entrées (x, y, z)
+            for (let key in state) {
+                const el = document.getElementById(`group-${key}`);
+                state[key] ? el.classList.add('active') : el.classList.remove('active');
+            }
+
+            // Logique : 
+            const result = (state.x && state.y) || (state.y && state.z);
+
+            // Mise à jour de la sortie et de l'ampoule
+            const out = document.getElementById('group-out');
+            const bulbGroup = document.getElementById('bulb-group');
+            const bulbMain = document.getElementById('bulb-main');
+
+            if (result) {
+                out.classList.add('active');
+                bulbGroup.classList.add('active-bulb');
+                bulbMain.classList.add('bulb-on');
+            } else {
+                out.classList.remove('active');
+                bulbGroup.classList.remove('active-bulb');
+                bulbMain.classList.remove('bulb-on');
+            }
+        }
+    </script>
+</body>
+</html>
