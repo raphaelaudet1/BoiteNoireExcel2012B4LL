@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulateur Électrique Responsive</title>
+    <title>Simulateur de Réseau Électrique</title>
     <style>
         :root {
             --bg-color: #1a1a1a;
@@ -21,25 +21,20 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh; /* Permet le défilement si l'écran est très petit */
+            height: 100vh;
             margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
+            overflow: hidden;
         }
 
-        /* Le conteneur devient fluide */
         .container {
             position: relative;
-            width: 100%;
-            max-width: 900px; /* Taille maximale sur grand écran */
-            height: auto;
-            aspect-ratio: 9 / 5; /* Garde les proportions du schéma 900x500 */
+            width: 900px;
+            height: 500px;
         }
 
         svg {
             width: 100%;
             height: 100%;
-            display: block;
         }
 
         /* Styles des fils */
@@ -83,21 +78,23 @@
             font-weight: bold;
             pointer-events: none;
             text-anchor: middle;
+            text-transform: lowercase;
         }
 
         /* Interaction entrées */
         .input-node {
             cursor: pointer;
             user-select: none;
-            -webkit-tap-highlight-color: transparent; /* Retire le rectangle bleu sur mobile */
         }
 
         .input-label {
-            font-size: 35px; /* Légèrement plus grand pour le mobile */
+            font-size: 32px;
             font-style: italic;
             fill: white;
             transition: fill 0.3s;
         }
+
+        .input-node:hover .input-label { fill: var(--wire-on); }
 
         .status-dot {
             width: 8px;
@@ -117,28 +114,19 @@
         .bulb-on { fill: #ffdf00; filter: drop-shadow(0 0 20px #ffaa00); }
         .bulb-rays { stroke: #ffdf00; stroke-width: 3; display: none; }
         .active-bulb .bulb-rays { display: block; }
-
-        /* Instruction plus lisible sur mobile */
-        .instruction {
-            margin-top: 20px;
-            font-size: 0.9rem;
-            color: #888;
-            text-align: center;
-        }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <svg viewBox="0 0 900 500" preserveAspectRatio="xMidYMid meet">
-            
+        <svg viewBox="0 0 900 500">
             <g id="group-x">
                 <path class="wire" d="M 150 100 L 425 100 L 425 200" />
                 <path class="current-flow" d="M 150 100 L 425 100 L 425 200" />
                 <g class="input-node" onclick="toggleInput('x')">
-                    <text x="90" y="112" class="input-label">x</text>
-                    <rect x="80" y="70" width="90" height="60" fill="transparent" />
-                    <circle cx="150" cy="100" r="5" class="status-dot" />
+                    <text x="100" y="112" class="input-label">x</text>
+                    <circle cx="150" cy="100" r="10" fill="transparent" />
+                    <circle cx="150" cy="100" r="4" class="status-dot" />
                 </g>
             </g>
 
@@ -146,9 +134,8 @@
                 <path class="wire" d="M 150 250 L 350 250" />
                 <path class="current-flow" d="M 150 250 L 350 250" />
                 <g class="input-node" onclick="toggleInput('y')">
-                    <text x="90" y="262" class="input-label">y</text>
-                    <rect x="80" y="220" width="90" height="60" fill="transparent" />
-                    <circle cx="150" cy="250" r="5" class="status-dot" />
+                    <text x="100" y="262" class="input-label">y</text>
+                    <circle cx="150" cy="250" r="4" class="status-dot" />
                 </g>
             </g>
 
@@ -156,14 +143,13 @@
                 <path class="wire" d="M 150 400 L 425 400 L 425 300" />
                 <path class="current-flow" d="M 150 400 L 425 400 L 425 300" />
                 <g class="input-node" onclick="toggleInput('z')">
-                    <text x="90" y="412" class="input-label">z</text>
-                    <rect x="80" y="370" width="90" height="60" fill="transparent" />
-                    <circle cx="150" cy="400" r="5" class="status-dot" />
+                    <text x="100" y="412" class="input-label">z</text>
+                    <circle cx="150" cy="400" r="4" class="status-dot" />
                 </g>
             </g>
 
             <rect x="350" y="200" width="150" height="100" class="black-box" rx="2" />
-            <text x="425" y="257" class="logic-text">boîte noire</text>
+            <text x="425" y="257" class="logic-text">Boîte noire</text>
 
             <g id="group-out">
                 <path class="wire" d="M 500 250 L 680 250" />
@@ -184,8 +170,6 @@
         </svg>
     </div>
 
-    <p class="instruction">Touchez les lettres pour activer les entrées.</p>
-
     <script>
         const state = { x: false, y: false, z: false };
 
@@ -195,15 +179,16 @@
         }
 
         function update() {
+            // Mise à jour visuelle des entrées (x, y, z)
             for (let key in state) {
                 const el = document.getElementById(`group-${key}`);
                 state[key] ? el.classList.add('active') : el.classList.remove('active');
             }
 
-            // --- TA LOGIQUE ICI ---
+            // Logique : 
             const result = (state.x && state.y) || (state.y && state.z);
-            // ----------------------
 
+            // Mise à jour de la sortie et de l'ampoule
             const out = document.getElementById('group-out');
             const bulbGroup = document.getElementById('bulb-group');
             const bulbMain = document.getElementById('bulb-main');
